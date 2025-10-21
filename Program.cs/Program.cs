@@ -42,6 +42,19 @@ class KarenAdventure
         Quest5();
         if (IsGameOver()) return;
 
+        Console.Clear();
+        Quest6();
+        if (IsGameOver()) return;
+
+        Console.Clear();
+        Quest7();
+        if (IsGameOver()) return;
+
+        Console.Clear();
+        Quest8();
+        if (IsGameOver()) return;
+
+        Console.Clear();
         FinalQuest();
     }
 
@@ -76,7 +89,11 @@ class KarenAdventure
             inventory.Add("Ugyldig kupon");
         }
 
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest2()
@@ -105,7 +122,11 @@ class KarenAdventure
             Console.WriteLine("Intet sker... men du føler dig passiv.");
         }
 
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest3()
@@ -134,8 +155,11 @@ class KarenAdventure
             xp -= 1;
         }
 
-
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest4()
@@ -182,7 +206,11 @@ class KarenAdventure
             if (patience < 0) patience = 0;
         }
 
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest5()
@@ -231,7 +259,11 @@ class KarenAdventure
             if (patience < 0) patience = 0;
         }
 
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest6()
@@ -275,6 +307,9 @@ class KarenAdventure
         if (xp < 0) xp = 0;
         if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
+        
     }
 
     static void Quest7()
@@ -316,6 +351,8 @@ class KarenAdventure
         if (xp < 0) xp = 0;
         if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
     static void Quest8()
@@ -359,6 +396,8 @@ class KarenAdventure
         if (xp < 0) xp = 0;
         if (patience < 0) patience = 0;
         ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
     }
 
 
@@ -393,7 +432,11 @@ class KarenAdventure
             Console.WriteLine("Hun ignorerer dig. Verden bliver beige...");
         }
 
+        if (xp < 0) xp = 0;
+        if (patience < 0) patience = 0;
         ShowStats();
+        Console.ReadLine();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
     }
 
     static void ShowStats()
