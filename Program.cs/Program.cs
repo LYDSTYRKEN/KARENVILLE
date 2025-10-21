@@ -9,9 +9,7 @@ class KarenAdventure
 
     static void Main()
     {
-
         Console.Clear();
-
         Console.Title = "Karen Adventure";
 
         Console.WriteLine("Velkommen til KarenVille!");
@@ -20,6 +18,7 @@ class KarenAdventure
         Console.WriteLine("Du starter med 10 tålmodighedspoint. Brug dem fornuftigt!\n");
         Console.WriteLine("Du har " + patience + " tålmodighed.\n");
         Console.WriteLine("Tryk Enter for at starte dit eventyr...");
+        try { Console.Beep(440, 500); } catch { }
         Console.ReadLine();
 
         Console.Clear();
@@ -58,25 +57,80 @@ class KarenAdventure
         FinalQuest();
     }
 
+    // ========= Fælles menu med piletaster =========
+    // Returnerer "1", "2", ... som streng.
+    static string ArrowMenu(params string[] options)
+    {
+        int index = 0;
+        int startTop = Console.CursorTop;
+        bool oldVisible = Console.CursorVisible;
+        Console.CursorVisible = false;
 
+        RenderMenu(startTop, index, options);
 
+        while (true)
+        {
+            var key = Console.ReadKey(true);
 
+            if (key.Key == ConsoleKey.UpArrow)
+            {
+                index = (index - 1 + options.Length) % options.Length;
+                RenderMenu(startTop, index, options);
+            }
+            else if (key.Key == ConsoleKey.DownArrow)
+            {
+                index = (index + 1) % options.Length;
+                RenderMenu(startTop, index, options);
+            }
+            else if (key.Key == ConsoleKey.Enter)
+            {
+                Console.CursorVisible = oldVisible;
+                return (index + 1).ToString();
+            }
+            else if (char.IsDigit(key.KeyChar))
+            {
+                int n = key.KeyChar - '0';
+                if (n >= 1 && n <= options.Length)
+                {
+                    Console.CursorVisible = oldVisible;
+                    return n.ToString();
+                }
+            }
+        }
+    }
+
+    static void RenderMenu(int top, int selected, string[] options)
+    {
+        Console.SetCursorPosition(0, top);
+        int width;
+        try { width = Math.Max(10, Console.WindowWidth - 1); }
+        catch { width = 80; }
+
+        for (int i = 0; i < options.Length; i++)
+        {
+            string line = (i == selected ? "> " : "  ") + $"{i + 1}: " + options[i];
+            if (line.Length > width) line = line.Substring(0, width);
+            else line = line.PadRight(width);
+            Console.WriteLine(line);
+        }
+    }
+
+    // ========= Quests =========
 
     static void Quest1()
     {
         Console.WriteLine("Quest 1: Coupon Kaos");
-        Console.WriteLine("En Karen skriger: 'DENNE KUPON GÆLDER STADIG!'");
-        Console.WriteLine("1: Forklar roligt at kuponen er udløbet.");
-        Console.WriteLine("2: Forklare at kuponen er ugyldig.");
-        Console.WriteLine("3: Tilkald chefen.");
-
-        string choice = Console.ReadLine();
+        Console.WriteLine("En kunde skriger: 'DENNE KUPON GÆLDER STADIG!'");
+        string choice = ArrowMenu(
+            "Forklar roligt at kuponen er udløbet.",
+            "Forklar at kuponen er ugyldig.",
+            "Tilkald chefen."
+        );
 
         if (choice == "1")
         {
-            Console.WriteLine("Karen sukker højt, men accepterer det. +1 XP");
+            Console.WriteLine("Kunden sukker højt, men accepterer det. +1 XP");
             xp += 1;
-
         }
         else if (choice == "2")
         {
@@ -89,22 +143,20 @@ class KarenAdventure
             inventory.Add("Ugyldig kupon");
         }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest2()
     {
         Console.WriteLine("Quest 2: Parkering Forbudt");
-        Console.WriteLine("En Karen har blokeret 3 handicappladser med sin SUV.");
-        Console.WriteLine("1: Tag et billede og meld det anonymt.");
-        Console.WriteLine("2: Konfronter hende direkte.");
-        Console.WriteLine("3: Ignorer det.");
-
-        string choice = Console.ReadLine();
+        Console.WriteLine("En kunde har blokeret 3 handicappladser med sin SUV.");
+        string choice = ArrowMenu(
+            "Tag et billede og meld det anonymt.",
+            "Konfronter hende direkte.",
+            "Ignorer det."
+        );
 
         if (choice == "1")
         {
@@ -122,22 +174,20 @@ class KarenAdventure
             Console.WriteLine("Intet sker... men du føler dig passiv.");
         }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest3()
     {
         Console.WriteLine("Quest 3: Retshuset");
-        Console.WriteLine("Supreme Karen: 'Alle huse skal være BEIGE!'");
-        Console.WriteLine("1: Brug dit Foto-bevis som bevis og argumentér.");
-        Console.WriteLine("2: Råb af hende.");
-        Console.WriteLine("3: Giv op og nyd beige.");
-
-        string choice = Console.ReadLine();
+        Console.WriteLine("Supreme: 'Alle huse skal være BEIGE!'");
+        string choice = ArrowMenu(
+            "Brug dit Foto-bevis som bevis og argumentér.",
+            "Råb af hende.",
+            "Giv op og nyd beige."
+        );
 
         if (choice == "1" && inventory.Contains("Foto-bevis"))
         {
@@ -151,26 +201,24 @@ class KarenAdventure
         }
         else if (choice == "3")
         {
-            Console.WriteLine("Supreme Karen jubler. Du mister lidt XP.");
+            Console.WriteLine("Supreme jubler. Du mister lidt XP.");
             xp -= 1;
         }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest4()
     {
         Console.WriteLine("Quest 4: Manager-Myten");
-        Console.WriteLine("En kunde filmer alt, kræver særregler og vil tale med lederen nu: 'Jeg kender reglerne bedre end jer!'");
-        Console.WriteLine("1: Bevar roen. Vis butikspolitik og tilbyd officiel klagevej.");
-        Console.WriteLine("2: Giv særbehandling for at få ro hurtigt.");
-        Console.WriteLine("3: De-eskaler: tilbyd roligt område, et glas vand og en ny start.");
-
-        string choice = Console.ReadLine();
+        Console.WriteLine("En kunde filmer alt, kræver særregler og vil tale med lederen nu.");
+        string choice = ArrowMenu(
+            "Bevar roen. Vis butikspolitik og tilbyd officiel klagevej.",
+            "Giv særbehandling for at få ro hurtigt.",
+            "De-eskaler: roligt område, vand og en ny start."
+        );
 
         if (choice == "1")
         {
@@ -189,39 +237,28 @@ class KarenAdventure
             Console.WriteLine("Kortvarig fred, men dyrt på sigt. Tålmodighed -2, XP -1.");
             patience -= 2;
             xp -= 1;
-            if (xp < 0) xp = 0;
-            if (patience < 0) patience = 0;
         }
         else if (choice == "3")
         {
             Console.WriteLine("Temperaturen falder. +1 XP, Tålmodighed -1.");
             xp += 1;
             patience -= 1;
-            if (patience < 0) patience = 0;
-        }
-        else
-        {
-            Console.WriteLine("Ugyldigt valg. Situationen trækker ud. Tålmodighed -1.");
-            patience -= 1;
-            if (patience < 0) patience = 0;
         }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest5()
     {
         Console.WriteLine("Quest 5: Anmeldelsesstorm");
         Console.WriteLine("En kunde truer med 1-stjernet anmeldelse og tagger 'internettet'.");
-        Console.WriteLine("1: Svar sagligt. Henvis til politik. Tilbyd klagevej.");
-        Console.WriteLine("2: Gå i forsvar i kommentarfeltet.");
-        Console.WriteLine("3: Service recovery: lille voucher og opfølgende samtale.");
-
-        string choice = Console.ReadLine();
+        string choice = ArrowMenu(
+            "Svar sagligt. Henvis til politik. Tilbyd klagevej.",
+            "Gå i forsvar i kommentarfeltet.",
+            "Service recovery: lille voucher og opfølgende samtale."
+        );
 
         if (choice == "1")
         {
@@ -235,15 +272,12 @@ class KarenAdventure
             Console.WriteLine("Det eskalerer online. Tålmodighed -3, XP -1.");
             patience -= 3;
             xp -= 1;
-            if (xp < 0) xp = 0;
-            if (patience < 0) patience = 0;
         }
         else if (choice == "3")
         {
             Console.WriteLine("Kunden falder ned. +1 XP. Du får 'Klageformular'. Tålmodighed -1.");
             xp += 1;
             patience -= 1;
-            if (patience < 0) patience = 0;
             inventory.Add("Klageformular");
 
             if (inventory.Contains("Foto-bevis"))
@@ -252,29 +286,21 @@ class KarenAdventure
                 xp += 1;
             }
         }
-        else
-        {
-            Console.WriteLine("Uklart svar. Debatten kører videre. Tålmodighed -1.");
-            patience -= 1;
-            if (patience < 0) patience = 0;
-        }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest6()
     {
         Console.WriteLine("Quest 6: Retur uden kvittering");
         Console.WriteLine("En kunde vil have fuld refundering på en brugt vare uden kvittering.");
-        Console.WriteLine("1: Følg returpolitik. Tilbyd ombytning eller tilgodebevis.");
-        Console.WriteLine("2: Giv fuld refundering for at få ro.");
-        Console.WriteLine("3: Tilbyd kompromis: kredit efter verificering af køb.");
-
-        string choice = Console.ReadLine();
+        string choice = ArrowMenu(
+            "Følg returpolitik. Tilbyd ombytning eller tilgodebevis.",
+            "Giv fuld refundering for at få ro.",
+            "Tilbyd kompromis: kredit efter verificering af køb."
+        );
 
         if (choice == "1")
         {
@@ -298,29 +324,22 @@ class KarenAdventure
             xp += bonus;
             patience -= 1;
         }
-        else
-        {
-            Console.WriteLine("Uklart svar. Sagen trækker ud. Tålmodighed -1.");
-            patience -= 1;
-        }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
-        
+        Pause();
     }
 
     static void Quest7()
     {
         Console.WriteLine("Quest 7: Data og privatliv");
         Console.WriteLine("En kunde filmer i personaleområdet og kræver navne og ID på alle.");
-        Console.WriteLine("1: Forklar privatlivspolitik. Giv kontakt til databeskyttelsesansvarlig.");
-        Console.WriteLine("2: Udlever personoplysninger for at berolige.");
-        Console.WriteLine("3: Flyt dialogen til offentligt område og giv generel info.");
+        string choice = ArrowMenu(
+            "Forklar privatlivspolitik. Giv kontakt til databeskyttelsesansvarlig.",
+            "Udlever personoplysninger for at berolige.",
+            "Flyt dialogen til offentligt område og giv generel info."
+        );
 
-        string choice = Console.ReadLine();
 
         if (choice == "1")
         {
@@ -342,28 +361,21 @@ class KarenAdventure
             xp += 1;
             patience -= 1;
         }
-        else
-        {
-            Console.WriteLine("Situation uklar. Tålmodighed -1.");
-            patience -= 1;
-        }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
 
     static void Quest8()
     {
         Console.WriteLine("Quest 8: Hashtag-storm");
         Console.WriteLine("Et viralt opslag misrepræsenterer en hændelse i butikken og kalder til boykot.");
-        Console.WriteLine("1: Udgiv faktuel tidslinje og FAQ. Henvis til politik.");
-        Console.WriteLine("2: Svar sarkastisk i tråden.");
-        Console.WriteLine("3: Etabler Q&A, moderér roligt, overvåg udviklingen.");
-
-        string choice = Console.ReadLine();
+        string choice = ArrowMenu(
+            "Udgiv faktuel tidslinje og FAQ. Henvis til politik.",
+            "Svar sarkastisk i tråden.",
+            "Etabler Q&A, moderér roligt, overvåg udviklingen."
+        );
 
         if (choice == "1")
         {
@@ -387,40 +399,34 @@ class KarenAdventure
             xp += bonus;
             patience -= 1;
         }
-        else
-        {
-            Console.WriteLine("Uklart svar. Narrativet løber fra dig. Tålmodighed -1.");
-            patience -= 1;
-        }
 
-        if (xp < 0) xp = 0;
-        if (patience < 0) patience = 0;
+        ClampStats();
         ShowStats();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
-        Console.ReadLine();
+        Pause();
     }
-
 
     static void FinalQuest()
     {
         Console.WriteLine("Final Quest: Debatten om Skæbnen");
-        Console.WriteLine("Supreme Karen: 'Jeg ER chefen! Jeg bestemmer ALT!'");
-        Console.WriteLine("1: Brug beviser og argumentér med ro.");
-        Console.WriteLine("2: Råb højere end hende.");
-        Console.WriteLine("3: Giv hende en kop kaffe og spørg om hun er okay.");
-
-        string choice = Console.ReadLine();
+        Console.WriteLine("Supreme: 'Jeg ER chefen! Jeg bestemmer ALT!'");
+        string choice = ArrowMenu(
+            "Brug beviser og argumentér med ro.",
+            "Råb højere end hende.",
+            "Giv hende en kop kaffe og spørg om hun er okay."
+        );
 
         if (choice == "1" && xp >= 5)
         {
-            Console.WriteLine("\n Du vinder debatten og stopper Supreme Karen. Verden er fri!");
+            Console.WriteLine("\nDu vinder debatten og stopper Supreme. Verden er fri!");
             WinScreen();
+            return;
         }
         else if (choice == "2")
         {
             Console.WriteLine("Hun anklager dig offentligt. Du mister al tålmodighed.");
             patience = 0;
             CheckGameOver();
+            return;
         }
         else if (choice == "3")
         {
@@ -432,17 +438,30 @@ class KarenAdventure
             Console.WriteLine("Hun ignorerer dig. Verden bliver beige...");
         }
 
+        ClampStats();
+        ShowStats();
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
+    }
+
+    // ========= Hjælpere =========
+
+    static void Pause()
+    {
+        Console.WriteLine("Tryk Enter for at fortsætte...");
+        Console.ReadLine();
+    }
+
+    static void ClampStats()
+    {
         if (xp < 0) xp = 0;
         if (patience < 0) patience = 0;
-        ShowStats();
-        Console.ReadLine();
-        Console.WriteLine("Tryk Enter for at fortsætte...");
     }
 
     static void ShowStats()
     {
         Console.WriteLine($"\n Tålmodighed: {patience} | ⭐ XP: {xp}");
-        Console.WriteLine(" Inventar: " + string.Join(", ", inventory));
+        Console.WriteLine(" Inventar: " + (inventory.Count == 0 ? "—" : string.Join(", ", inventory)));
     }
 
     static bool IsGameOver()
